@@ -33,6 +33,7 @@ async function loadProducts(){
   const {data,error}=await supabaseClient.from("products").select("*").order("created_at",{ascending:false});
   if(error){console.error(error);$("emptyState").classList.remove("hidden");$("emptyState").querySelector("h3").textContent="Katalogni yuklab bo‘lmadi";$("emptyState").querySelector("p").textContent="Ma’lumotlar bazasi sozlamalarini tekshirish kerak.";return;}
   products=data||[];renderAll();
+  if(isAdmin)renderAdminProducts();
 }
 function addToCart(id){const p=products.find(x=>x.id===id);if(!p||!p.is_available)return;const line=cart.find(x=>x.id===id);if(line)line.qty++;else cart.push({id,qty:1});saveCart();renderCart();toast("Mahsulot savatchaga qo‘shildi");}
 function changeQty(id,delta){const line=cart.find(x=>x.id===id);if(!line)return;line.qty+=delta;if(line.qty<=0)cart=cart.filter(x=>x.id!==id);saveCart();renderCart();}
