@@ -70,7 +70,12 @@
           <label>Kategoriya<input name="category" required maxlength="80" placeholder="Masalan: Elektronika"></label>
           <label>Tavsif<textarea name="description" rows="3" maxlength="1000" placeholder="Mahsulot haqida qisqacha"></textarea></label>
           <label>Narxi (so‘m)<input name="price" required type="number" min="0" step="1" placeholder="0"></label>
-          <label>Rasm URL (ixtiyoriy)<input name="image_url" type="url" placeholder="https://..."></label>
+          <label>Mahsulot rasmi
+            <input name="image_file" id="productImageFile" type="file" accept="image/*">
+            <small class="image-help">Telefon yoki kompyuter galereyasidan rasm tanlang. Maksimal hajm: 5 MB.</small>
+            <img id="productImagePreview" class="admin-image-preview hidden" alt="Tanlangan mahsulot rasmi">
+          </label>
+          <input name="image_url" type="hidden">
           <label class="admin-check"><input name="is_available" type="checkbox" checked> Mahsulot mavjud</label>
           <div class="admin-actions"><button class="primary-btn" type="submit" id="saveProductBtn">Mahsulotni saqlash</button><button class="secondary-admin-btn" type="button" id="cancelEditBtn">Tozalash</button></div>
         </form>

@@ -42,3 +42,9 @@ footer{min-height:90px;padding:20px max(6vw,24px);display:flex;align-items:cente
 .admin-product-buttons button:last-child{color:#ad5149}
 .signout-action{margin-top:18px}
 .add-btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* Product image upload */
+.image-help{display:block;margin-top:6px;color:var(--muted);font-size:10px;font-weight:400;line-height:1.5}
+.admin-image-preview{display:block;width:100%;max-height:190px;object-fit:contain;margin-top:10px;border:1px solid var(--line);border-radius:6px;background:#f7f8f6}
+#productImageFile{padding:9px;background:#fff}
+#saveProductBtn:disabled{opacity:.65;cursor:wait}

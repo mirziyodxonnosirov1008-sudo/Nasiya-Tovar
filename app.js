@@ -46,7 +46,25 @@ function renderCart(){
 function openPanel(id){$("overlay").classList.remove("hidden");if(id==="cartDrawer")$(id).classList.add("open");else $(id).classList.remove("hidden");}
 function closePanels(){$("overlay").classList.add("hidden");$("cartDrawer").classList.remove("open");$("accountModal").classList.add("hidden");}
 function renderAll(){renderCategories();renderProducts();renderCart();}
-function resetProductForm(){const f=$("productForm");if(f)f.reset();if(f)f.elements.id.value="";if(f)f.elements.is_available.checked=true;$("saveProductBtn").textContent="Mahsulotni saqlash";}
+function resetProductForm(){const f=$("productForm");if(f)f.reset();if(f)f.elements.id.value="";if(f)f.elements.is_available.checked=true;$("productImagePreview").removeAttribute("src");$("productImagePreview").classList.add("hidden");$("saveProductBtn").textContent="Mahsulotni saqlash";}
+function safeFileName(name){return String(name||"rasm").toLowerCase().replace(/[^a-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(-80)||"rasm";}
+$("productImageFile").addEventListener("change",e=>{
+  const file=e.target.files?.[0];const preview=$("productImagePreview");
+  if(!file){preview.classList.add("hidden");return;}
+  if(!file.type.startsWith("image/")){adminMessage("Faqat rasm faylini tanlang.",true);e.target.value="";return;}
+  if(file.size>5*1024*1024){adminMessage("Rasm hajmi 5 MB dan oshmasligi kerak.",true);e.target.value="";return;}
+  preview.src=URL.createObjectURL(file);preview.classList.remove("hidden");
+});
+async function uploadProductImage(file){
+  if(!file)return null;
+  if(!file.type.startsWith("image/"))throw new Error("Faqat rasm faylini tanlang.");
+  if(file.size>5*1024*1024)throw new Error("Rasm hajmi 5 MB dan oshmasligi kerak.");
+  const path=`${currentUser.id}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+  const {error}=await supabaseClient.storage.from("product-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+  if(error)throw error;
+  const {data}=supabaseClient.storage.from("product-images").getPublicUrl(path);
+  return data.publicUrl;
+}
 function renderAdminProducts(){
   $("adminProductList").innerHTML=products.length?products.map(p=>`<div class="admin-product"><div><b>${escapeHtml(p.name)}</b><small>${escapeHtml(p.category)} · ${money(p.price)} · ${p.is_available?"Mavjud":"Qolmagan"}</small></div><div class="admin-product-buttons"><button type="button" data-edit="${p.id}">Tahrir</button><button type="button" data-delete="${p.id}">O‘chirish</button></div></div>`).join(""):"<p>Hozircha mahsulot yo‘q.</p>";
   document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{const p=products.find(x=>x.id===b.dataset.edit);if(!p)return;const f=$("productForm");f.elements.id.value=p.id;f.elements.name.value=p.name;f.elements.category.value=p.category;f.elements.description.value=p.description||"";f.elements.price.value=p.price;f.elements.image_url.value=p.image_url||"";f.elements.is_available.checked=!!p.is_available;$("saveProductBtn").textContent="O‘zgarishni saqlash";f.scrollIntoView({behavior:"smooth",block:"start"});}));
@@ -88,11 +106,18 @@ $("loginForm").addEventListener("submit",async e=>{
 $("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error){authMessage(error.message,true);return;}setAuthView(null);authMessage("Akkauntdan chiqdingiz.");});
 $("productForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!isAdmin){adminMessage("Admin ruxsati topilmadi.",true);return;}
-  const f=e.currentTarget;const payload={name:f.elements.name.value.trim(),category:f.elements.category.value.trim(),description:f.elements.description.value.trim(),price:Number(f.elements.price.value),image_url:f.elements.image_url.value.trim()||null,is_available:f.elements.is_available.checked};
-  const id=f.elements.id.value;
-  const result=id?await supabaseClient.from("products").update(payload).eq("id",id):await supabaseClient.from("products").insert(payload);
-  if(result.error){adminMessage("Saqlash amalga oshmadi: "+result.error.message,true);return;}
-  adminMessage(id?"Mahsulot yangilandi.":"Yangi mahsulot qo‘shildi.");resetProductForm();await loadProducts();renderAdminProducts();
+  const f=e.currentTarget;const id=f.elements.id.value;const saveButton=$("saveProductBtn");
+  saveButton.disabled=true;saveButton.textContent="Saqlanmoqda...";
+  try{
+    let imageUrl=f.elements.image_url.value.trim()||null;
+    const selectedFile=f.elements.image_file.files?.[0];
+    if(selectedFile){imageUrl=await uploadProductImage(selectedFile);}
+    const payload={name:f.elements.name.value.trim(),category:f.elements.category.value.trim(),description:f.elements.description.value.trim(),price:Number(f.elements.price.value),image_url:imageUrl,is_available:f.elements.is_available.checked};
+    const result=id?await supabaseClient.from("products").update(payload).eq("id",id):await supabaseClient.from("products").insert(payload);
+    if(result.error)throw result.error;
+    adminMessage(id?"Mahsulot yangilandi.":"Yangi mahsulot qo‘shildi.");resetProductForm();await loadProducts();renderAdminProducts();
+  }catch(error){console.error(error);adminMessage("Saqlash amalga oshmadi: "+(error.message||"Noma’lum xato")+". Supabase Storage sozlamalarini tekshiring.",true);}
+  finally{saveButton.disabled=false;if(!f.elements.id.value)saveButton.textContent="Mahsulotni saqlash";}
 });
 $("cancelEditBtn").addEventListener("click",resetProductForm);
 $("year").textContent=new Date().getFullYear();
