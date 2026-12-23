@@ -62,7 +62,23 @@
     </div>
     <div id="signedInPanel" class="hidden">
       <p id="signedInEmail"></p>
-      <button class="primary-btn full" id="signOutBtn" type="button">Akkauntdan chiqish</button>
+      <div id="adminPanel" class="hidden">
+        <div class="admin-heading"><span class="eyebrow dark">BOSHQARUV</span><h3>Admin paneli</h3><p>Mahsulotlarni qo‘shing va katalogni boshqaring.</p></div>
+        <form id="productForm" class="admin-form">
+          <input type="hidden" name="id">
+          <label>Mahsulot nomi<input name="name" required maxlength="140" placeholder="Masalan: Televizor"></label>
+          <label>Kategoriya<input name="category" required maxlength="80" placeholder="Masalan: Elektronika"></label>
+          <label>Tavsif<textarea name="description" rows="3" maxlength="1000" placeholder="Mahsulot haqida qisqacha"></textarea></label>
+          <label>Narxi (so‘m)<input name="price" required type="number" min="0" step="1" placeholder="0"></label>
+          <label>Rasm URL (ixtiyoriy)<input name="image_url" type="url" placeholder="https://..."></label>
+          <label class="admin-check"><input name="is_available" type="checkbox" checked> Mahsulot mavjud</label>
+          <div class="admin-actions"><button class="primary-btn" type="submit" id="saveProductBtn">Mahsulotni saqlash</button><button class="secondary-admin-btn" type="button" id="cancelEditBtn">Tozalash</button></div>
+        </form>
+        <div id="adminMessage" class="notice hidden"></div>
+        <h4 class="admin-products-title">Katalogdagi mahsulotlar</h4>
+        <div id="adminProductList" class="admin-product-list"></div>
+      </div>
+      <button class="primary-btn full signout-action" id="signOutBtn" type="button">Akkauntdan chiqish</button>
     </div>
   </div>
   <div class="toast" id="toast" role="status"></div>

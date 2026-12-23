@@ -1,18 +1,20 @@
-// Nasiya Tovar — Supabase autentifikatsiyasi va vaqtinchalik savatcha.
+// Nasiya Tovar — Supabase Auth va ma'lumotlar bazasiga ulangan katalog.
 const SUPABASE_URL = "https://atznwykufslnckyabnwa.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yeTxL50ebJWwvdritmuJMQ_NkPUgjnN";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-const money = n => new Intl.NumberFormat("uz-UZ").format(n) + " so‘m";
+const money = n => new Intl.NumberFormat("uz-UZ").format(Number(n)||0) + " so‘m";
 const $ = id => document.getElementById(id);
-const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-let products = load("nt_products_v2", []);
-let cart = load("nt_cart_v2", []);
+let products = [];
+let cart = (() => { try { return JSON.parse(localStorage.getItem("nt_cart_v2")) || []; } catch { return []; } })();
 let activeCategory = "Barchasi";
-const save = () => { localStorage.setItem("nt_products_v2", JSON.stringify(products)); localStorage.setItem("nt_cart_v2", JSON.stringify(cart)); };
+let currentUser = null;
+let isAdmin = false;
+const saveCart = () => localStorage.setItem("nt_cart_v2", JSON.stringify(cart));
 function escapeHtml(s="") { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function toast(message) { const el=$("toast"); el.textContent=message; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2800); }
 function authMessage(message, error=false) { const el=$("authMessage"); el.textContent=message; el.classList.remove("hidden"); el.style.borderColor=error?"#e6b8b3":"#efdfb9"; }
+function adminMessage(message,error=false){const el=$("adminMessage");el.textContent=message;el.classList.remove("hidden");el.style.borderColor=error?"#e6b8b3":"#efdfb9";}
 function getCategories(){return ["Barchasi",...new Set(products.map(p=>p.category).filter(Boolean))];}
 function renderCategories(){
   $("categoryRow").innerHTML=products.length?getCategories().map(c=>`<button class="category-chip ${c===activeCategory?"active":""}" data-category="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join(""):"";
@@ -21,33 +23,50 @@ function renderCategories(){
 function renderProducts(){
   const q=$("searchInput").value.trim().toLowerCase();
   const filtered=products.filter(p=>(activeCategory==="Barchasi"||p.category===activeCategory)&&(`${p.name} ${p.category} ${p.description||""}`).toLowerCase().includes(q));
-  $("productGrid").innerHTML=filtered.map(p=>`<article class="product-card"><div class="product-visual">${p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" onerror="this.remove()">`:`<div class="product-placeholder">${p.emoji||"📦"}</div>`}<span class="product-tag">Mavjud</span></div><div class="product-info"><div class="product-category">${escapeHtml(p.category)}</div><h3>${escapeHtml(p.name)}</h3><div class="product-desc">${escapeHtml(p.description||"")}</div><div class="product-bottom"><span class="price">${money(Number(p.price)||0)}</span><button class="add-btn" data-add="${p.id}" aria-label="Savatchaga qo‘shish">+</button></div></div></article>`).join("");
+  $("productGrid").innerHTML=filtered.map(p=>`<article class="product-card"><div class="product-visual">${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" onerror="this.remove()">`:`<div class="product-placeholder">📦</div>`}<span class="product-tag">${p.is_available?"Mavjud":"Qolmagan"}</span></div><div class="product-info"><div class="product-category">${escapeHtml(p.category)}</div><h3>${escapeHtml(p.name)}</h3><div class="product-desc">${escapeHtml(p.description||"")}</div><div class="product-bottom"><span class="price">${money(p.price)}</span><button class="add-btn" data-add="${p.id}" aria-label="Savatchaga qo‘shish" ${p.is_available?"":"disabled"}>+</button></div></div></article>`).join("");
   $("emptyState").classList.toggle("hidden",filtered.length>0);
-  if(products.length&&!filtered.length){$("emptyState").querySelector("h3").textContent="Mahsulot topilmadi";$("emptyState").querySelector("p").textContent="Boshqa nom bilan qidirib ko‘ring yoki boshqa kategoriyani tanlang.";}
-  else if(!products.length){$("emptyState").querySelector("h3").textContent="Mahsulotlar tez orada joylanadi";$("emptyState").querySelector("p").textContent="Hozircha katalog bo‘sh. Yangi mahsulotlar qo‘shilganda shu yerda ko‘rinadi.";}
-  document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addToCart(Number(b.dataset.add))));
+  if(!products.length){$("emptyState").querySelector("h3").textContent="Mahsulotlar tez orada joylanadi";$("emptyState").querySelector("p").textContent="Admin yangi mahsulotlar qo‘shganda shu yerda ko‘rinadi.";}
+  else if(!filtered.length){$("emptyState").querySelector("h3").textContent="Mahsulot topilmadi";$("emptyState").querySelector("p").textContent="Boshqa nom bilan qidirib ko‘ring.";}
+  document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addToCart(b.dataset.add)));
 }
-function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const line=cart.find(x=>x.id===id);if(line)line.qty++;else cart.push({id,qty:1});save();renderCart();toast("Mahsulot savatchaga qo‘shildi");}
-function changeQty(id,delta){const line=cart.find(x=>x.id===id);if(!line)return;line.qty+=delta;if(line.qty<=0)cart=cart.filter(x=>x.id!==id);save();renderCart();}
+async function loadProducts(){
+  const {data,error}=await supabaseClient.from("products").select("*").order("created_at",{ascending:false});
+  if(error){console.error(error);$("emptyState").classList.remove("hidden");$("emptyState").querySelector("h3").textContent="Katalogni yuklab bo‘lmadi";$("emptyState").querySelector("p").textContent="Ma’lumotlar bazasi sozlamalarini tekshirish kerak.";return;}
+  products=data||[];renderAll();
+}
+function addToCart(id){const p=products.find(x=>x.id===id);if(!p||!p.is_available)return;const line=cart.find(x=>x.id===id);if(line)line.qty++;else cart.push({id,qty:1});saveCart();renderCart();toast("Mahsulot savatchaga qo‘shildi");}
+function changeQty(id,delta){const line=cart.find(x=>x.id===id);if(!line)return;line.qty+=delta;if(line.qty<=0)cart=cart.filter(x=>x.id!==id);saveCart();renderCart();}
 function renderCart(){
   $("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
   const lines=cart.map(x=>({...x,product:products.find(p=>p.id===x.id)})).filter(x=>x.product);
   $("cartItems").innerHTML=lines.length?lines.map(x=>`<div class="cart-line"><div><b>${escapeHtml(x.product.name)}</b><small>${money(x.product.price)} × ${x.qty}</small></div><div class="quantity"><button data-qty="${x.id}" data-delta="-1">−</button><b>${x.qty}</b><button data-qty="${x.id}" data-delta="1">+</button></div></div>`).join(""):`<div class="empty-state"><h3>Savatchangiz bo‘sh</h3><p>Katalogdan mahsulot tanlang.</p></div>`;
   $("cartTotal").textContent=money(lines.reduce((s,x)=>s+x.product.price*x.qty,0));
-  document.querySelectorAll("[data-qty]").forEach(b=>b.addEventListener("click",()=>changeQty(Number(b.dataset.qty),Number(b.dataset.delta))));
+  document.querySelectorAll("[data-qty]").forEach(b=>b.addEventListener("click",()=>changeQty(b.dataset.qty,Number(b.dataset.delta))));
 }
 function openPanel(id){$("overlay").classList.remove("hidden");if(id==="cartDrawer")$(id).classList.add("open");else $(id).classList.remove("hidden");}
 function closePanels(){$("overlay").classList.add("hidden");$("cartDrawer").classList.remove("open");$("accountModal").classList.add("hidden");}
 function renderAll(){renderCategories();renderProducts();renderCart();}
+function resetProductForm(){const f=$("productForm");if(f)f.reset();if(f)f.elements.id.value="";if(f)f.elements.is_available.checked=true;$("saveProductBtn").textContent="Mahsulotni saqlash";}
+function renderAdminProducts(){
+  $("adminProductList").innerHTML=products.length?products.map(p=>`<div class="admin-product"><div><b>${escapeHtml(p.name)}</b><small>${escapeHtml(p.category)} · ${money(p.price)} · ${p.is_available?"Mavjud":"Qolmagan"}</small></div><div class="admin-product-buttons"><button type="button" data-edit="${p.id}">Tahrir</button><button type="button" data-delete="${p.id}">O‘chirish</button></div></div>`).join(""):"<p>Hozircha mahsulot yo‘q.</p>";
+  document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{const p=products.find(x=>x.id===b.dataset.edit);if(!p)return;const f=$("productForm");f.elements.id.value=p.id;f.elements.name.value=p.name;f.elements.category.value=p.category;f.elements.description.value=p.description||"";f.elements.price.value=p.price;f.elements.image_url.value=p.image_url||"";f.elements.is_available.checked=!!p.is_available;$("saveProductBtn").textContent="O‘zgarishni saqlash";f.scrollIntoView({behavior:"smooth",block:"start"});}));
+  document.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",async()=>{if(!confirm("Bu mahsulotni o‘chirmoqchimisiz?"))return;const {error}=await supabaseClient.from("products").delete().eq("id",b.dataset.delete);if(error){adminMessage("O‘chirish amalga oshmadi: "+error.message,true);return;}toast("Mahsulot o‘chirildi");await loadProducts();renderAdminProducts();}));
+}
+async function checkAdmin(user){
+  if(!user){isAdmin=false;$("adminPanel").classList.add("hidden");return;}
+  const {data,error}=await supabaseClient.from("user_roles").select("role").eq("user_id",user.id).maybeSingle();
+  isAdmin=!error&&data?.role==="admin";
+  $("adminPanel").classList.toggle("hidden",!isAdmin);
+  if(isAdmin)renderAdminProducts();
+}
 function setAuthView(user){
+  currentUser=user||null;
   $("authForms").classList.toggle("hidden",!!user);
   $("signedInPanel").classList.toggle("hidden",!user);
-  if(user)$("signedInEmail").textContent=`Tizimga kirdingiz: ${user.email||"email ko‘rsatilmagan"}`;
+  if(user){$("signedInEmail").textContent=`Tizimga kirdingiz: ${user.email||"email ko‘rsatilmagan"}`;checkAdmin(user);}
+  else {$("adminPanel").classList.add("hidden");isAdmin=false;}
 }
-async function refreshAuth(){
-  const {data:{session}}=await supabaseClient.auth.getSession();
-  setAuthView(session?.user||null);
-}
+async function refreshAuth(){const {data:{session}}=await supabaseClient.auth.getSession();setAuthView(session?.user||null);}
 $("cartBtn").addEventListener("click",()=>openPanel("cartDrawer"));
 $("accountBtn").addEventListener("click",()=>{authMessage("");openPanel("accountModal");refreshAuth();});
 $("overlay").addEventListener("click",closePanels);
@@ -57,27 +76,25 @@ $("menuToggle").addEventListener("click",()=>$("mainNav").classList.toggle("show
 $("checkoutBtn").addEventListener("click",()=>toast("Buyurtma berish tizimi keyingi bosqichda ulanadi."));
 $("signupForm").addEventListener("submit",async e=>{
   e.preventDefault();const f=new FormData(e.currentTarget);const email=String(f.get("email")).trim();const password=String(f.get("password"));
-  const {data,error}=await supabaseClient.auth.signUp({
-    email,password,
-    options:{emailRedirectTo:"https://mirziyodxonnosirov1008-sudo.github.io/Nasiya-Tovar/",data:{full_name:String(f.get("full_name")).trim(),phone:String(f.get("phone")).trim()}}
-  });
+  const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:"https://mirziyodxonnosirov1008-sudo.github.io/Nasiya-Tovar/",data:{full_name:String(f.get("full_name")).trim(),phone:String(f.get("phone")).trim()}}});
   if(error){authMessage(error.message,true);return;}
-  if(data.session){authMessage("Akkaunt yaratildi va tizimga kirdingiz.");setAuthView(data.user);}
-  else authMessage("Ro‘yxatdan o‘tish muvaffaqiyatli! Gmail pochtangizni ochib, tasdiqlash havolasini bosing.");
+  if(data.session){authMessage("Akkaunt yaratildi va tizimga kirdingiz.");setAuthView(data.user);}else authMessage("Ro‘yxatdan o‘tish muvaffaqiyatli! Gmail pochtangizni ochib, tasdiqlash havolasini bosing.");
   e.currentTarget.reset();
 });
 $("loginForm").addEventListener("submit",async e=>{
-  e.preventDefault();const f=new FormData(e.currentTarget);
-  const {data,error}=await supabaseClient.auth.signInWithPassword({email:String(f.get("email")).trim(),password:String(f.get("password"))});
-  if(error){authMessage(error.message,true);return;}
-  authMessage("Tizimga muvaffaqiyatli kirdingiz.");setAuthView(data.user);e.currentTarget.reset();
+  e.preventDefault();const f=new FormData(e.currentTarget);const {data,error}=await supabaseClient.auth.signInWithPassword({email:String(f.get("email")).trim(),password:String(f.get("password"))});
+  if(error){authMessage(error.message,true);return;}authMessage("Tizimga muvaffaqiyatli kirdingiz.");setAuthView(data.user);e.currentTarget.reset();
 });
-$("signOutBtn").addEventListener("click",async()=>{
-  const {error}=await supabaseClient.auth.signOut();
-  if(error){authMessage(error.message,true);return;}
-  setAuthView(null);authMessage("Akkauntdan chiqdingiz.");
+$("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error){authMessage(error.message,true);return;}setAuthView(null);authMessage("Akkauntdan chiqdingiz.");});
+$("productForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!isAdmin){adminMessage("Admin ruxsati topilmadi.",true);return;}
+  const f=e.currentTarget;const payload={name:f.elements.name.value.trim(),category:f.elements.category.value.trim(),description:f.elements.description.value.trim(),price:Number(f.elements.price.value),image_url:f.elements.image_url.value.trim()||null,is_available:f.elements.is_available.checked};
+  const id=f.elements.id.value;
+  const result=id?await supabaseClient.from("products").update(payload).eq("id",id):await supabaseClient.from("products").insert(payload);
+  if(result.error){adminMessage("Saqlash amalga oshmadi: "+result.error.message,true);return;}
+  adminMessage(id?"Mahsulot yangilandi.":"Yangi mahsulot qo‘shildi.");resetProductForm();await loadProducts();renderAdminProducts();
 });
+$("cancelEditBtn").addEventListener("click",resetProductForm);
 $("year").textContent=new Date().getFullYear();
-renderAll();
-refreshAuth();
-supabaseClient.auth.onAuthStateChange((_event,session)=>setAuthView(session?.user||null));
+renderAll();loadProducts();refreshAuth();
+supabaseClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>setAuthView(session?.user||null),0);});
