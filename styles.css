@@ -48,3 +48,39 @@ footer{min-height:90px;padding:20px max(6vw,24px);display:flex;align-items:cente
 .admin-image-preview{display:block;width:100%;max-height:190px;object-fit:contain;margin-top:10px;border:1px solid var(--line);border-radius:6px;background:#f7f8f6}
 #productImageFile{padding:9px;background:#fff}
 #saveProductBtn:disabled{opacity:.65;cursor:wait}
+
+
+/* Admin product actions: keep edit/delete controls clearly visible */
+.admin-product {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.admin-product > div:first-child {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.admin-product-buttons {
+  display: flex !important;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.admin-product-buttons button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.admin-product-buttons button[data-delete] {
+  color: #ad5149;
+  border-color: #d9aaa5;
+  background: #fff8f7;
+}
