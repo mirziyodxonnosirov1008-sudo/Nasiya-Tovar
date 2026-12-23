@@ -3,87 +3,112 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101820">
-  <meta name="description" content="Nasiya Tovar — qulay onlayn savdo.">
-  <title>Nasiya Tovar — Onlayn savdo</title>
+  <meta name="theme-color" content="#101c2b">
+  <meta name="description" content="Nasiya Tovar — qulay va ishonchli savdo platformasi.">
+  <title>Nasiya Tovar — Qulay xarid</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="announcement">Nasiya Tovar — xarid qilish endi yanada qulay</div>
-  <header class="site-header">
-    <a class="brand" href="#" aria-label="Nasiya Tovar bosh sahifa">
-      <span class="brand-mark">N</span>
-      <span>NASIYA <b>TOVAR</b><small>ISHONCHLI SAVDO</small></span>
+  <div class="topline">NASIYA TOVAR <span>·</span> QULAY XARID, ISHONCHLI SAVDO</div>
+  <header class="header">
+    <a class="brand" href="#home" aria-label="Nasiya Tovar bosh sahifa">
+      <span class="brand-icon">N</span>
+      <span class="brand-name">NASIYA <b>TOVAR</b><small>ISHONCHLI SAVDO</small></span>
     </a>
-    <nav class="desktop-nav">
-      <a href="#home">Bosh sahifa</a><a href="#catalog">Mahsulotlar</a><a href="#about">Biz haqimizda</a>
+    <nav class="nav" id="mainNav">
+      <a href="#home">Bosh sahifa</a>
+      <a href="#catalog">Mahsulotlar</a>
+      <a href="#about">Biz haqimizda</a>
     </nav>
-    <div class="header-actions">
-      <button class="icon-button" id="accountBtn" title="Shaxsiy kabinet" aria-label="Shaxsiy kabinet">♙</button>
-      <button class="cart-button" id="cartBtn">Savatcha <span id="cartCount">0</span></button>
-      <button class="menu-toggle" id="menuToggle" aria-label="Menyuni ochish">☰</button>
+    <div class="actions">
+      <button class="account-btn" id="accountBtn" aria-label="Shaxsiy kabinet" title="Shaxsiy kabinet">♙</button>
+      <button class="cart-btn" id="cartBtn">Savatcha <span id="cartCount">0</span></button>
+      <button class="mobile-menu" id="menuToggle" aria-label="Menyuni ochish">☰</button>
     </div>
   </header>
 
   <main>
     <section class="hero" id="home">
-      <div class="hero-copy">
-        <div class="eyebrow"><span></span> QULAY XARID · ISHONCHLI TANLOV</div>
-        <h1>Kerakli tovarlar,<br><em>bir joyda.</em></h1>
-        <p>Uy-ro‘zg‘or buyumlaridan tortib kundalik kerakli mahsulotlargacha — barchasini oson toping.</p>
-        <div class="hero-actions"><a class="primary-btn" href="#catalog">Mahsulotlarni ko‘rish <span>↗</span></a><a class="text-link" href="#about">Batafsil ma’lumot</a></div>
-        <div class="hero-note"><span class="note-icon">✓</span><span>Qulay tanlov <b>·</b> Shaffof narxlar <b>·</b> Ishonchli xizmat</span></div>
+      <div class="hero-content">
+        <div class="eyebrow"><i></i> XARID QILISHNING QULAY USULI</div>
+        <h1>Yaxshi tanlov.<br><em>Qulay xarid.</em></h1>
+        <p>Kerakli mahsulotlarni bir joyda toping. Katalogni ko‘ring, o‘zingizga ma’qulini tanlang va savatchaga qo‘shing.</p>
+        <div class="hero-buttons">
+          <a class="primary-btn" href="#catalog">Katalogni ko‘rish <span>↗</span></a>
+          <a class="secondary-link" href="#about">Biz haqimizda</a>
+        </div>
+        <div class="hero-points"><span>✓ Shaffof narxlar</span><span>✓ Qulay tanlov</span><span>✓ Ishonchli xizmat</span></div>
       </div>
-      <div class="hero-art">
-        <div class="art-glow"></div>
-        <div class="art-card art-card-back"><span>NASIYA TOVAR</span><b>Yaxshi tanlov<br>har doim yaqin.</b></div>
-        <div class="art-card art-card-front"><div class="art-top"><span>YANGI IMKONIYATLAR</span><span class="gold-dot"></span></div><div class="abstract-box"><div class="cube cube-one"></div><div class="cube cube-two"></div><div class="cube cube-three"></div></div><div class="art-bottom"><b>Qulay xarid</b><span>Har kuni, har doim</span></div></div>
-        <div class="floating-tag">✦ Sifatli mahsulotlar</div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+        <div class="visual-panel">
+          <div class="visual-top"><span class="visual-logo">N</span><span class="visual-caption">NASIYA TOVAR</span><span class="visual-dot"></span></div>
+          <div class="visual-center"><div class="visual-gem"><span></span><i></i></div></div>
+          <div class="visual-bottom"><b>Har kuni qulay xarid</b><small>Tanlang · Savatchaga qo‘shing</small></div>
+        </div>
+        <div class="floating-note"><span>✦</span> Siz izlagan qulaylik</div>
       </div>
     </section>
 
-    <section class="trust-strip">
-      <div><strong>01</strong><span>Turli kategoriyalar</span></div><div><strong>02</strong><span>Qulay savatcha</span></div><div><strong>03</strong><span>Oson buyurtma</span></div><div><strong>04</strong><span>Shaxsiy kabinet</span></div>
+    <section class="benefits">
+      <div><span class="benefit-number">01</span><span><b>Turli mahsulotlar</b><small>Kerakli narsalar bir joyda</small></span></div>
+      <div><span class="benefit-number">02</span><span><b>Qulay savatcha</b><small>Tanlovingizni jamlang</small></span></div>
+      <div><span class="benefit-number">03</span><span><b>Oson foydalanish</b><small>Sodda va tushunarli</small></span></div>
     </section>
 
-    <section class="catalog-section section-wrap" id="catalog">
-      <div class="section-heading">
-        <div><div class="eyebrow">KATALOG</div><h2>Mahsulotlar <em>olami</em></h2><p>O‘zingizga kerakli mahsulotni tanlang.</p></div>
-        <div class="catalog-controls"><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Mahsulot qidirish..."></label></div>
+    <section class="catalog section" id="catalog">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow dark">BIZNING KATALOG</div>
+          <h2>Mahsulotlar <em>katalogi</em></h2>
+          <p>O‘zingizga kerakli mahsulotni shu yerdan toping.</p>
+        </div>
+        <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Mahsulot qidirish..." aria-label="Mahsulot qidirish"></label>
       </div>
       <div class="category-row" id="categoryRow"></div>
       <div class="product-grid" id="productGrid"></div>
-      <div class="empty-state hidden" id="emptyState">Bu kategoriyada hozircha mahsulot yo‘q.</div>
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">✦</div>
+        <h3>Mahsulotlar tez orada joylanadi</h3>
+        <p>Hozircha katalog bo‘sh. Yangi mahsulotlar qo‘shilganda shu yerda ko‘rinadi.</p>
+      </div>
     </section>
 
-    <section class="about-section" id="about">
-      <div class="about-inner"><div><div class="eyebrow">NASIYA TOVAR HAQIDA</div><h2>Xarid qilishda<br><em>qulaylik birinchi o‘rinda.</em></h2></div><p>Nasiya Tovar — turli mahsulotlarni bir joyda ko‘rish, tanlash va buyurtma qilish uchun yaratilayotgan savdo platformasi. Bizning maqsadimiz — xarid jarayonini sodda va tushunarli qilish.</p></div>
+    <section class="about" id="about">
+      <div class="about-inner">
+        <div><div class="eyebrow">NASIYA TOVAR HAQIDA</div><h2>Xarid qilishda<br><em>qulaylik birinchi o‘rinda.</em></h2></div>
+        <p>Nasiya Tovar — turli mahsulotlarni bir joyda ko‘rish, tanlash va buyurtma qilish uchun yaratilayotgan savdo platformasi. Maqsadimiz — xarid jarayonini sodda, qulay va tushunarli qilish.</p>
+      </div>
     </section>
   </main>
 
-  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">N</span><span>NASIYA <b>TOVAR</b><small>ISHONCHLI SAVDO</small></span></a><span>© <span id="year"></span> Nasiya Tovar. Barcha huquqlar himoyalangan.</span><span class="footer-caption">Qulay xarid — yaxshi tanlov.</span></footer>
+  <footer>
+    <a class="brand footer-brand" href="#home"><span class="brand-icon">N</span><span class="brand-name">NASIYA <b>TOVAR</b><small>ISHONCHLI SAVDO</small></span></a>
+    <span>© <span id="year"></span> Nasiya Tovar. Barcha huquqlar himoyalangan.</span>
+    <span class="footer-note">Qulay xarid — yaxshi tanlov.</span>
+  </footer>
 
   <div class="overlay hidden" id="overlay"></div>
   <aside class="drawer" id="cartDrawer" aria-label="Savatcha">
-    <div class="drawer-head"><div><span class="eyebrow">SIZNING TANLOVINGIZ</span><h3>Savatcha</h3></div><button class="close-btn" data-close>×</button></div>
+    <div class="drawer-head"><div><div class="eyebrow dark">SIZNING TANLOVINGIZ</div><h3>Savatcha</h3></div><button class="close-btn" data-close aria-label="Yopish">×</button></div>
     <div class="cart-items" id="cartItems"></div>
-    <div class="cart-footer"><div class="total-row"><span>Jami</span><strong id="cartTotal">0 so‘m</strong></div><button class="primary-btn full" id="checkoutBtn">Buyurtma berish <span>→</span></button><small>Buyurtma yuborish uchun keyingi bosqichda ro‘yxatdan o‘tish tizimi ulanadi.</small></div>
+    <div class="cart-footer"><div class="total-row"><span>Jami</span><strong id="cartTotal">0 so‘m</strong></div><button class="primary-btn full" id="checkoutBtn">Buyurtma berish <span>→</span></button><small>Buyurtma va ro‘yxatdan o‘tish imkoniyatlari keyingi bosqichda ulanadi.</small></div>
   </aside>
 
   <div class="modal hidden" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
-    <button class="close-btn modal-close" data-close>×</button>
-    <div class="eyebrow">MIJOZLAR UCHUN</div><h3 id="accountTitle">Shaxsiy kabinet</h3>
-    <p>Shaxsiy kabinet, xaridlar va qarzdorlik tarixi keyingi bosqichda xavfsiz ro‘yxatdan o‘tish tizimi bilan ulanadi.</p>
-    <div class="notice-box">Hozirgi versiya — sayt dizayni va savatchaning namoyish prototipi. Haqiqiy mijoz ma’lumotlari yoki to‘lovlarni kiritmang.</div>
+    <button class="close-btn modal-close" data-close aria-label="Yopish">×</button>
+    <div class="eyebrow dark">MIJOZLAR UCHUN</div><h3 id="accountTitle">Shaxsiy kabinet</h3>
+    <p>Shaxsiy kabinet va xaridlar tarixi xavfsiz ro‘yxatdan o‘tish tizimi ulangandan keyin ishlaydi.</p>
+    <div class="notice">Bu hozircha saytning namoyish versiyasi. Haqiqiy mijoz ma’lumotlari yoki to‘lovlarni kiritmang.</div>
     <button class="primary-btn full" data-close>Tushunarli</button>
   </div>
 
   <div class="modal hidden" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
-    <button class="close-btn modal-close" data-close>×</button>
-    <div class="eyebrow">NAMOYISH REJIMI</div><h3 id="adminTitle">Mahsulot boshqaruvi</h3>
+    <button class="close-btn modal-close" data-close aria-label="Yopish">×</button>
+    <div class="eyebrow dark">NAMOYISH REJIMI</div><h3 id="adminTitle">Mahsulot boshqaruvi</h3>
     <p>Bu vaqtinchalik demo panel. Haqiqiy administrator himoyasi hali ulanmagan.</p>
     <form id="productForm" class="admin-form">
       <label>Mahsulot nomi<input name="name" required maxlength="70" placeholder="Masalan: Elektr choynak"></label>
@@ -95,7 +120,6 @@
     </form>
     <div class="admin-list" id="adminList"></div>
   </div>
-
   <div class="toast" id="toast" role="status"></div>
   <script src="app.js"></script>
 </body>

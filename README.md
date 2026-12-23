@@ -1,27 +1,17 @@
-# Nasiya Tovar
-
-Nasiya Tovar saytining dastlabki frontend prototipi.
-
-## Fayllar
-- `index.html` — sahifa tuzilishi
-- `styles.css` — dizayn va mobil moslashuv
-- `app.js` — katalog, qidiruv va savatcha
+# Nasiya Tovar — yangilangan sayt prototipi
 
 ## GitHub'ga joylash
-1. Ushbu ZIP faylni kompyuteringizga yuklab oling va ichidagi fayllarni chiqaring.
+1. ZIP faylni kompyuteringizga yuklab oling va Extract qiling.
 2. GitHub'dagi `nasiya-tovar` repository'ni oching.
-3. **Add file → Upload files** ni bosing.
-4. ZIP ichidagi `index.html`, `styles.css`, `app.js`, `README.md` fayllarini tanlang (ZIPning o‘zini emas).
-5. **Commit changes** ni bosing.
+3. Eski `index.html`, `styles.css`, `app.js` fayllarini yangilari bilan almashtiring.
+4. `README.md` faylini ham xohlasangiz yangilang.
+5. Har bir faylni GitHub'ga yuklaganingizdan so'ng Commit changes bosing.
+6. Sayt bir necha daqiqada yangilanadi.
 
-## GitHub Pages
-Repository → Settings → Pages → Build and deployment:
-- Source: Deploy from a branch
-- Branch: `main`
-- Folder: `/ (root)`
-- Save
-
-Sayt odatda `https://GITHUB_USERNAME.github.io/nasiya-tovar/` manzilida chiqadi.
-
-## Muhim xavfsizlik eslatmasi
-Bu faqat frontend namoyish prototipi. Savatcha va qo‘shilgan demo mahsulotlar shu brauzerning `localStorage` xotirasida saqlanadi. Haqiqiy mijozlar, telefon raqamlari, manzillar, qarzdorlik, shartnomalar yoki to‘lov ma’lumotlarini bu versiyaga kiritmang. Admin demo paneli parol bilan himoyalanmagan (Ctrl+Shift+A orqali ochiladi) va haqiqiy savdo uchun ishlatishga tayyor emas. Keyingi bosqichda server, autentifikatsiya, rollar, ma’lumotlar bazasi, audit jurnali va to‘lov tekshiruvi qo‘shilishi kerak.
+## Muhim
+- Katalog ataylab bo'sh qoldirilgan. Soxta mahsulotlar yo'q.
+- Mahsulot qo'shish paneli faqat namoyish uchun (Ctrl+Shift+A). U haqiqiy himoyalangan admin paneli emas.
+- Mahsulotlar faqat shu brauzerning localStorage xotirasida saqlanadi.
+- Haqiqiy mijozlar, buyurtmalar, qarzdorlik, to'lovlar va xavfsiz kirish tizimi hali ulanmagan.
+- Bu prototipga maxfiy yoki mijoz ma'lumotlarini kiritmang.
+- GitHub Pages statik sayt joylashtiradi; haqiqiy savdo uchun keyinchalik server va ma'lumotlar bazasi kerak bo'ladi.
