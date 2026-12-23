@@ -1,2 +1,2 @@
 # Nasiya-Tovar
-Nasiya Tovar orqali yoqtirgan buyularingizni sotib oling
+Nasiya Tovar orqali yoqtirgan buyumlaringizni sotib oling
